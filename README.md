@@ -21,7 +21,7 @@ Use Python 3.12 or later and install the dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
-python -I -X utf8 scripts/build.py
+python -B -I -X utf8 scripts/build.py
 ```
 
 Set SONIPRO_LOCAL_ROOT to your input folder.
@@ -46,9 +46,9 @@ Dialogue tables use block numbers and English text. A literal `\n` forces a
 line break. Original scripts are read from the private game extract.
 
 ```powershell
-python -I -X utf8 scripts/scripttm.py status
-python -I -X utf8 scripts/scripttm.py show main/01mainN020
-python -I -X utf8 scripts/scripttm.py build main/01mainN020
+python -B -I -X utf8 scripts/scripttm.py status
+python -B -I -X utf8 scripts/scripttm.py show main/01mainN020
+python -B -I -X utf8 scripts/scripttm.py build main/01mainN020
 ```
 
 UI translation dictionaries are `scripts/ui_tl_*.py`. Official DLC translations
