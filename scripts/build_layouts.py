@@ -25,9 +25,19 @@ ROMFS = os.path.join(ROOT, "game", "romfs")
 # and the name font is squished to 82% width so the longest name fits on one line.
 NAME_FONT_X = 14.0
 NAME_PILL = {"name": {"w": 130.0}, "nametext_00": {"x": 64.0, "w": 122.0, "font_x": NAME_FONT_X}}
+OUTFIT_NAMES = {"font_x": 13.5, "char_space": 0.5}
 # Tutorial and notice pages: text drawn at MSG_SCALE so English fits under the picture.
 MSG_TEXT = {"text_00": {"font_x": 17.0 * MSG_SCALE, "font_y": 19.0 * MSG_SCALE, "char_space": 2.0 * MSG_SCALE}}
 GEOMETRY = {
+    ("ui/lyt_dress_up.arc", "mui_dress_up00_d.bclyt"): {
+        f"item_text_0{index}": OUTFIT_NAMES for index in range(1, 7)
+    },
+    ("ui/lyt_dress_up.arc", "mui_dress_up01_d.bclyt"): {
+        pane: OUTFIT_NAMES for pane in ("item_text_u", "item_text_c", "item_text_d", "item_text_d_01")
+    },
+    ("ui/lyt_dress_up.arc", "mui_dress_up02_d.bclyt"): {
+        pane: OUTFIT_NAMES for pane in ("item_text_01", "item_text_02")
+    },
     ("ui_menu/layout_msgwindow.arc", "msg_window_d.bclyt"): MSG_TEXT,
     ("ui_menu/layout_msgwindow.arc", "msg_window_u.bclyt"): MSG_TEXT,
     ("ui_menu/layout_talkwindow.arc", "cui_talkwindow00.bclyt"): NAME_PILL,
