@@ -1,42 +1,40 @@
 # SoniPro English translation
 
-A full translation of SoniPro for the 3DS.
+A full English translation of the Japanese Nintendo 3DS game SoniPro
+(title ID `00040000000FA600`).
 
-## Build
+## Build the translation
 
-Use Python 3.12 or later and install the dependencies:
+Install Python 3.12 or later. Choose a folder outside the repository for
+your extracted game files and fonts. Arrange the files relative to that folder.
+
+| Path | Contents |
+| --- | --- |
+| `game/exefs/code.bin` | Decompressed game executable |
+| `game/exheader.bin` | Extended header |
+| `game/romfs/` | Extracted RomFS |
+| `work/fonts/` | `KARNIVOR.ttf` and the five FOT-NewRodin Pro fonts listed below |
+
+Use the filenames `FOT-NewRodin_Pro_L.otf`, `FOT-NewRodin_Pro_M.otf`,
+`FOT-NewRodin_Pro_DB.otf`, `FOT-NewRodin_Pro_EB.otf` and
+`FOT-NewRodin_Pro_UB.otf`.
+
+Run these commands in PowerShell from the repository root. When prompted,
+enter the full path to the folder that contains `game` and `work`.
 
 ```powershell
+$env:SONIPRO_LOCAL_ROOT = Read-Host "Game and font folder"
 python -m pip install -r requirements.txt
 python -B -I -X utf8 scripts/build.py
 ```
 
-location.
-The builders require:
+The build writes `code.ips` and the `romfs` folder to `work/out/` under
+the folder you chose.
 
-| Private path | Input |
-| --- | --- |
-| `game/exefs/code.bin` | Decompressed retail executable |
-| `game/exheader.bin` | Retail extended header |
-| `game/romfs/` | Extracted retail RomFS |
-| `work/fonts/FOT-NewRodin_Pro_{L,M,DB,EB,UB}.otf` | UI label fonts |
-| `work/fonts/KARNIVOR.ttf` | UI texture font |
+## Edit the translation
 
-`SONIPRO_FONT_DIR` can override the NewRodin font directory.
-Output goes to the private `work/out/` directory. Reports and the extracted
-executable-string cache go to private `work/`. Rebuilds include the 64-item DLC
-capacity patch. Installation into the emulator is a separate step.
+Open the matching dialogue file in [translations](translations/). Keep the
+block number at the start of each row and edit the English text after the
+tab. Use a literal `\n` to force a line break.
 
-## Edit translations
-
-Dialogue tables use block numbers and English text. A literal `\n` forces a
-line break. Original scripts are read from the private game extract.
-
-```powershell
-python -B -I -X utf8 scripts/scripttm.py status
-python -B -I -X utf8 scripts/scripttm.py show main/01mainN020
-python -B -I -X utf8 scripts/scripttm.py build main/01mainN020
-```
-
-UI translation dictionaries are `scripts/ui_tl_*.py`. Official DLC translations
-are in `scripts/dlc_translations.py`.
+See the [translation guide](docs/STYLE.md) for character voices and terminology.
