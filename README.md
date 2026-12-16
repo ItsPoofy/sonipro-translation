@@ -1,19 +1,6 @@
 # SoniPro English translation
 
-English dialogue, mail, item descriptions, UI labels, and runtime patches for
-the Japanese Nintendo 3DS release of SoniPro, title `00040000000FA600`.
-
-## Source layout
-
-| Folder | Contents |
-| --- | --- |
-| `translations/` | English script blocks, mail bodies, subjects, and scenario titles |
-| `scripts/` | Builders, text wrapping, UI translations, image rendering, and ARM patches |
-| `docs/STYLE.md` | Character voices, terminology, and translation rules |
-
-Game extracts, fonts, official DLC, models, previews, research, caches, and build
-output stay outside this repository. Git ignores everything except the source
-file types listed in `.gitignore`.
+A full translation of SoniPro for the 3DS.
 
 ## Build
 
@@ -24,8 +11,8 @@ python -m pip install -r requirements.txt
 python -B -I -X utf8 scripts/build.py
 ```
 
-Set SONIPRO_LOCAL_ROOT to your input folder.
-The builders require these private inputs:
+location.
+The builders require:
 
 | Private path | Input |
 | --- | --- |
