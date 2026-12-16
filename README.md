@@ -4,8 +4,9 @@ A full English translation of SoniPro for the 3DS.
 
 ## Installation
 
-1. On the SD card, create `/luma/titles/00040000000FA600/` if it doesn't exist.
-2. Copy `code.ips` and the `romfs` folder directly into `00040000000FA600`.
+1. Download [SoniPro-English.zip](https://github.com/ItsPoofy/sonipro-translation/releases/latest/download/SoniPro-English.zip).
+2. Extract the ZIP to the root of your SD card. Merge the `luma` folders if prompted.
+   You should see `code.ips` and `romfs` in `/luma/titles/00040000000FA600/`.
 3. Insert the SD card and hold SELECT while turning on the console.
 4. Turn on **Enable game patching**, then press START to save and reboot.
 5. Launch SoniPro.
