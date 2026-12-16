@@ -1,8 +1,6 @@
 # SoniPro English translation
 
-A full English translation of the Japanese Nintendo 3DS game SoniPro
-(title ID `00040000000FA600`).
-
+A full English translation of SoniPro for the 3DS.
 ## Build the translation
 
 Install Python 3.12 or later. Choose a folder outside the repository for
