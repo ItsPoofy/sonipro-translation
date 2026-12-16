@@ -24,6 +24,8 @@ from project_paths import BUILD_ROOT, LOCAL_ROOT, TRANSLATION_ROOT  # noqa: E402
 ROOT = str(LOCAL_ROOT)
 from fontmetrics import load  # noqa: E402
 
+import choice_layout
+
 SRC = os.path.join(ROOT, "game", "romfs", "mail")
 OUT = str(BUILD_ROOT / "romfs/mail")
 TSV = str(TRANSLATION_ROOT / "mail.tsv")
@@ -31,10 +33,10 @@ FONT = os.path.join(ROOT, "game", "romfs", "font", "font.bcfna")
 
 SCALE = 1.0
 SPACING = 1.0
-CHOICE_SCALE = 1.1
-CHOICE_SPACING = 2.0
+CHOICE_SCALE = choice_layout.FONT_X / 17
+CHOICE_SPACING = choice_layout.SPACING
 BODY_PX = 180.0
-CHOICE_PX = 300.0
+CHOICE_PX = choice_layout.WIDTH - 8
 LINE_CHARS = 48                      # MAIL_LINE_CHARS in build_code_ips.py
 LINE_BYTES = 63
 EMOJI_PX = 18.0                      # [笑顔・大] style tokens draw one emoji glyph

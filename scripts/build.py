@@ -18,6 +18,7 @@ def main():
     steps = [
         ["codestrings.py"],
         ["scripttm.py", "build"],
+        ["build_challenges.py"],
         ["mailtm.py", "build"],
         ["flowtm.py", "build"],
         ["build_code_ips.py", BUILD_ROOT / "code.ips", CACHE_ROOT / "code_patch_report.txt", "--expand-dlc"],

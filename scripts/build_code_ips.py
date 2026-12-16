@@ -260,6 +260,9 @@ def main(out_ips, report_path, expand_dlc=False):
                      f"{sum(f[1] for f in free)} bytes free")
 
     apply_heap_and_oom_fixes(code, report)
+    from player_name import apply_name_keyboard
+    apply_name_keyboard(code, report)
+    apply_dialogue_timing(code, report)
     apply_date_order(code, report)
     apply_mail_line_width(code, report)
     apply_gravure_gyro_off(code, report)
@@ -432,6 +435,43 @@ def apply_mail_line_width(code, report):
     report.append(f"Mail bodies: {n} characters per display line")
 
 
+def apply_dialogue_timing(code, report):
+    """Count visible characters in both total length and each reveal step."""
+    from dlc_capacity import assemble
+
+    # 0x217838 expands highlights to BEL + c + RRGGBBAA and BEL + r.
+    # Reuse the bounded byte-copy loop, cancelling its two counter increments
+    # for control sequences only. Other text keeps the retail CP932 handling.
+    address = 0x30AF00
+    data = assemble("""
+        cmp r0, #7
+        bne ordinary
+        ldrb r2, [r6, #1]
+        cmp r2, #0x72
+        moveq r1, #2
+        beq control
+        cmp r2, #0x63
+        bne ordinary
+        mov r1, #10
+    control:
+        add r2, r4, r1
+        cmp r2, r5
+        bhi 0x2014b4
+        sub sl, sl, #1
+        sub r8, r8, #1
+        b 0x201484
+    ordinary:
+        cmp r0, #0x80
+        b 0x20147c
+    """, address)
+    offset = address - 0x100000
+    if address + len(data) > 0x30AF80 or any(code[offset:offset + len(data)]):
+        raise ValueError("Dialogue timing patch space is unavailable")
+    code[offset:offset + len(data)] = data
+    code[0x101478:0x10147C] = assemble(f"b {address:#x}", 0x201478)
+    report.append("Dialogue: exclude color and reset codes from reveal timing")
+
+
 def apply_gravure_gyro_off(code, report):
     """Gravure shoot: with the gyro toggle off, the tilt requirement of Best Angle is waived.
 
@@ -476,7 +516,7 @@ def apply_gravure_yaw_arrows(code, report):
     source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gravure_yaw_arrows.s"), encoding="utf-8").read()
     cave, _ = keystone.Ks(keystone.KS_ARCH_ARM, keystone.KS_MODE_ARM).asm(source, cave_va)
     assert code[cave_off:cave_off + len(cave)] == b"\x00" * len(cave), "Yaw arrow cave not empty"
-    assert cave_va + len(cave) <= 0x30AF80, "Yaw arrow cave overlaps the gyro cave"
+    assert cave_va + len(cave) <= 0x30AF00, "Yaw arrow cave overlaps dialogue timing"
     code[cave_off:cave_off + len(cave)] = bytes(cave)
     struct.pack_into("<I", code, call_off, enc_arm_branch(call_va, cave_va, link=True))
     report.append(f"Gravure: yaw arrows ({len(cave)} bytes at {cave_va:#x})")

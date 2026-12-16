@@ -45,6 +45,8 @@ TASK_TOKEN_WIDTH_TEXT = "Gorgeous"
 def line_px(text):
     for tag in TAGS:
         text = text.replace(tag, "")
+    # Allow for a full twelve-letter player name after substitution.
+    text = text.replace("○○○○○○", "W" * 12)
     text = TASK_TOKEN.sub(TASK_TOKEN_WIDTH_TEXT, text)
     return sum(glyph_px(c) for c in text)
 
@@ -68,19 +70,19 @@ def _join(words):
     return out
 
 
-def _wrap_chunk(chunk):
+def _wrap_chunk(chunk, width=LINE_PX):
     """Fill each line greedily; if the last line is a short widow, pull words down from the line above."""
     words = chunk.split(" ")
-    if any(line_px(w) > LINE_PX for w in words):
+    if any(line_px(w) > width for w in words):
         raise ValueError(f"word wider than a line: {chunk!r}")
     lines = [[]]
     for w in words:
-        if lines[-1] and line_px(_join(lines[-1] + [w])) > LINE_PX:
+        if lines[-1] and line_px(_join(lines[-1] + [w])) > width:
             lines.append([])
         lines[-1].append(w)
     while (len(lines) > 1 and len(lines[-1]) == 1 and len(lines[-2]) > 1
            and line_px(_join(lines[-1])) < WIDOW_PX
-           and line_px(_join(lines[-2][-1:] + lines[-1])) <= LINE_PX):
+           and line_px(_join(lines[-2][-1:] + lines[-1])) <= width):
         lines[-1].insert(0, lines[-2].pop())
     return [_join(l) for l in lines]
 

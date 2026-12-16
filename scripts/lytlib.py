@@ -88,7 +88,8 @@ def clyt_rewrite(b, fn):
 
 # Float fields in a pane section, by offset from the section start. font_* and char_space are txt1 only.
 PANE_FIELDS = {"x": 0x24, "y": 0x28, "w": 0x44, "h": 0x48, "font_x": 0x64, "font_y": 0x68, "char_space": 0x6C}
-TXT1_FIELDS = {"font_x", "font_y", "char_space"}
+TXT1_BYTES = {"text_origin": 0x54, "line_align": 0x55}
+TXT1_FIELDS = {"font_x", "font_y", "char_space"} | TXT1_BYTES.keys()
 
 
 def clyt_set_panes(b, changes):
@@ -104,7 +105,10 @@ def clyt_set_panes(b, changes):
             for field, value in changes.get(pane, {}).items():
                 if field in TXT1_FIELDS and magic != b"txt1":
                     raise ValueError(f"{pane}: {field} on a {magic!r} pane")
-                struct.pack_into("<f", out, p + PANE_FIELDS[field], value)
+                if field in TXT1_BYTES:
+                    out[p + TXT1_BYTES[field]] = value
+                else:
+                    struct.pack_into("<f", out, p + PANE_FIELDS[field], value)
             if pane in changes:
                 seen.add(pane)
         p += size
@@ -136,6 +140,20 @@ def clyt_join(b, chunks):
 
 def _pane_name(chunk):
     return chunk[0xC:0x1C].split(b"\0")[0].decode("ascii")
+
+
+def clyt_sync_picture_uvs(layout, names):
+    """Keep each transition picture on the same atlas cell as its static counterpart."""
+    chunks = clyt_chunks(layout)
+    sources = {_pane_name(data): data[96:128] for tag, data in chunks if tag == b"pic1"}
+    overlays = {name + "_00": sources[name] for name in names}
+    for index, (tag, data) in enumerate(chunks):
+        if tag == b"pic1" and _pane_name(data) in overlays:
+            uv = overlays.pop(_pane_name(data))
+            chunks[index] = (tag, data[:96] + uv + data[128:])
+    if overlays:
+        raise ValueError(f"Missing overlay pictures: {sorted(overlays)}")
+    return clyt_join(layout, chunks)
 
 
 def clyt_add_arrow_pics(b, template, arrows):

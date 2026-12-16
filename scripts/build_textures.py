@@ -6,6 +6,7 @@ Run after build_layouts.py: archives already written under <out romfs dir> are u
 the rest are read from the game romfs. Every copy of a texture is replaced (identical textures
 are shared between archives), matched by the hash of the original file.
 """
+from functools import partial
 import glob
 import hashlib
 import io
@@ -25,6 +26,8 @@ ROOT = str(LOCAL_ROOT)
 import bclim  # noqa: E402
 import labelfont  # noqa: E402
 import grav_labels  # noqa: E402
+import menu_labels  # noqa: E402
+import story_labels  # noqa: E402
 
 LABEL_ARCS = ['ui/lyt_gravure.arc', 'ui/lyt_eventcg.arc', 'ui_menu/layout_calender_week.arc']
 import ui_tl_tex as T  # noqa: E402
@@ -213,6 +216,20 @@ def main(out_root, preview=None):
         if preview:
             os.makedirs(preview, exist_ok=True)
             img.save(os.path.join(preview, name[:-6] + ".png"))
+    menus = {
+        **story_labels.BUILDERS,
+        ("ui/lyt_status.arc", "challenge00.bclim"): menu_labels.status,
+        ("ui/lyt_dress_up.arc", "dress_up00.bclim"): menu_labels.wardrobe,
+        ("ui/lyt_gravure_set.arc", "cui_gravure_bgname.bclim"): menu_labels.locations,
+        ("ui/lyt_gravure_set.arc", "cui_gravure_bgname1.bclim"): menu_labels.locations,
+    }
+    for page in range(len(menu_labels.SONGS)):
+        menus["ui/layout_songselect.arc", f"free_songlist{page:02d}.bclim"] = partial(menu_labels.songs, page=page)
+    for (arc, name), builder in menus.items():
+        blob = game_blob(arc, name)
+        img = bclim.decode(blob)[0]
+        builder(img)
+        new_by_hash[hashlib.md5(blob).hexdigest()] = bclim.encode(blob, img)
     for arc in LABEL_ARCS:
         for name, builder in grav_labels.BUILDERS.items():
             try:

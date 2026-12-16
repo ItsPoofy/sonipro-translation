@@ -93,7 +93,7 @@ INLINE = {
     0x12288C: ('購入済み', "Purchased"),
     0x122898: ('必要なブロック数 %dブロック', "Blocks needed: %d"),
     0x1A5C40: ('%sが\n選択できます。', AGAIN),
-    0x1AF84C: ('名前が入力されていません。', "No name has been entered."),
+    0x1AF84C: ('名前が入力されていません。', "Use 1-12 ASCII characters."),
     0x1B364C: ('プロデュース活動%d週目', "Producing: Week %d"),
     0x1B366C: ('%d月　第%d週　前半', "M%d Week %d Early"),
     0x1B3680: ('%d月　第%d週　後半', "M%d Week %d Late"),
@@ -103,5 +103,6 @@ INLINE = {
 
 # UTF-16 software-keyboard hint (rodata).
 INLINE_UTF16 = {
-    0x24DCE6: ('名前を入力して下さい。(6文字まで)', "Enter name (max 6)"),
+    0x1AF874: ('[%ls]で\n決定してもよろしいですか?', 'Use "%ls"?'),
+    0x24DCE6: ('名前を入力して下さい。(6文字まで)', "Name (12 max)"),
 }
